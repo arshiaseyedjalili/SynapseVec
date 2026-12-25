@@ -1,0 +1,54 @@
+{
+  "name": "synapsevec",
+  "version": "2.0.0",
+  "description": "Controllable 12-Dimensional Latent Mental-Space & Frontier AI Recommendation Engine (Fast Greedy MAP DPP, Steck KL Calibration, IPS/SNIPS Debiasing, 12D LinUCB Bandit)",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "synapsevec": "./dist/cli/synapsevec.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/arshiaseyedjalili/SynapseVec.git"
+  },
+  "homepage": "https://github.com/arshiaseyedjalili/SynapseVec#readme",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "dev": "tsx watch src/server/api.ts",
+    "start": "tsx src/server/api.ts",
+    "cli": "tsx src/cli/synapsevec.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/synapsevec.test.ts",
+    "benchmark": "tsx src/cli/benchmark.ts"
+  },
+  "keywords": [
+    "mental-space",
+    "vector-embeddings",
+    "cosine-similarity",
+    "mmr-reranking",
+    "behavioral-ai",
+    "recommendation-engine",
+    "psychometrics",
+    "social-affinity",
+    "explainable-ai",
+    "typescript"
+  ],
+  "author": "Arshia Seyedjalili",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

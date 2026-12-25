@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SynapseVec — 12D Mental Space &amp; Similarity Studio</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/synapsevec-mark.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-group">
+          <img src="/assets/synapsevec-mark.svg" alt="SynapseVec Mark" class="brand-mark" />
+          <div>
+            <div class="brand-title">Synapse<span class="cobalt">Vec</span></div>
+            <div class="brand-sub">12D Mental Space &amp; Behavioral Affinity Studio</div>
+          </div>
+        </div>
+        <nav class="tab-nav" id="tabNav">
+          <button class="tab-btn active" data-tab="geometry">1. 12D Geometry</button>
+          <button class="tab-btn" data-tab="matrix">2. Cosine Matrix</button>
+          <button class="tab-btn" data-tab="detector">3. Controllable RecSys</button>
+          <button class="tab-btn" data-tab="benchmarks">4. Benchmarks &amp; Pareto</button>
+        </nav>
+        <div class="status-pill" id="statusPill">SynapseVec 12D</div>
+      </header>
+
+      <!-- TAB 1: 12D EMBEDDING GEOMETRY & TEXT ENCODER -->
+      <main id="tab-geometry" class="tab-panel active">
+        <div class="grid-two">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Figure 1 — Orthogonal 12-Axis Psychometric Vector Space</h2>
+                <p class="mono-sub">Activities, behavioral cadence &amp; post semantics mapped onto [0, 1]¹²</p>
+              </div>
+              <div class="formula-badge" id="cosineReadout">cos(u, v) = —</div>
+            </div>
+
+            <div class="controls-row">
+              <label class="field">
+                <span>Entity α (Cobalt)</span>
+                <select id="userASelect"></select>
+              </label>
+              <label class="field">
+                <span>Entity β (Bio-Mint)</span>
+                <select id="userBSelect"></select>
+              </label>
+            </div>
+
+            <div class="radar-stage" id="radarContainer"></div>
+
+            <div class="kpi-strip">
+              <div class="kpi"><span class="kpi-label">Cosine Similarity</span><strong id="kpiCosine" class="cobalt">—</strong></div>
+              <div class="kpi"><span class="kpi-label">Angular Similarity</span><strong id="kpiAngular" class="mint">—</strong></div>
+              <div class="kpi"><span class="kpi-label">Euclidean Similarity</span><strong id="kpiEuclidean">—</strong></div>
+            </div>
+          </section>
+
+          <div class="stack-col">
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Per-Axis Synergy &amp; Divergence Attribution</h2>
+                  <p class="mono-sub">Geometric mean √(uᵢ·vᵢ) &amp; absolute delta |uᵢ − vᵢ|</p>
+                </div>
+              </div>
+              <div id="axisAttributionList" class="axis-list"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Live Free-Text → 12D Mental Space Projector</h2>
+                  <p class="mono-sub">Deterministic semantic saturation · zero external LLM</p>
+                </div>
+              </div>
+              <div class="text-probe-row">
+                <input
+                  id="textProbeInput"
+                  type="text"
+                  value="Morning 5K tempo run, deep-work AI engineering, and evening breathwork for better sleep"
+                  placeholder="Enter any post caption, bio, or activity description..."
+                />
+                <button id="textProbeBtn" class="btn-primary">Project 12D</button>
+              </div>
+              <div id="textProbeOutput" class="probe-bars"></div>
+            </section>
+          </div>
+        </div>
+      </main>
+
+      <!-- TAB 2: PAIRWISE CROSS-ENTITY COSINE MATRIX -->
+      <main id="tab-matrix" class="tab-panel">
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>Figure 2 — Pairwise Cross-Entity Cosine Similarity Matrix</h2>
+              <p class="mono-sub">Unified 12D geometry across Users (U), Posts (P), and Structured Activities (A)</p>
+            </div>
+            <div class="formula-badge" id="matrixMeta">Mean off-diagonal cos = —</div>
+          </div>
+          <div id="matrixTableWrap" class="matrix-wrap"></div>
+        </section>
+      </main>
+
+      <!-- TAB 3: CONTROLLABLE INPUT & OUTPUT FRONTIER RECSYS STUDIO -->
+      <main id="tab-detector" class="tab-panel">
+        <div class="grid-two">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Input Control Plane (Pre-Ranking &amp; 12D Axis Steering)</h2>
+                <p class="mono-sub">Control user latent weighting, signal filters, and cold-start priors live</p>
+              </div>
+              <span class="formula-badge" id="inputFilterMeta">0 filtered</span>
+            </div>
+            <div class="controls-row">
+              <label class="field">
+                <span>Target User</span>
+                <select id="detectorUserSelect"></select>
+              </label>
+              <label class="field">
+                <span>Policy Preset</span>
+                <select id="presetSelect"></select>
+              </label>
+              <label class="field">
+                <span>Format Gate (Input Filter)</span>
+                <select id="formatFilterSelect">
+                  <option value="">All Formats</option>
+                  <option value="task_log">Only task_log</option>
+                  <option value="reflection">Only reflection</option>
+                  <option value="audio">Only audio</option>
+                  <option value="reel">Only reel</option>
+                  <option value="post">Only post</option>
+                </select>
+              </label>
+            </div>
+            <div class="controls-row">
+              <label class="field slider-field">
+                <span>Steer Vitality × <strong id="wVitalityVal">1.0</strong></span>
+                <input id="wVitalitySlider" type="range" min="0" max="2.5" step="0.1" value="1.0" />
+              </label>
+              <label class="field slider-field">
+                <span>Steer Mindfulness × <strong id="wMindVal">1.0</strong></span>
+                <input id="wMindSlider" type="range" min="0" max="2.5" step="0.1" value="1.0" />
+              </label>
+              <label class="field slider-field">
+                <span>Steer Tech &amp; AI × <strong id="wTechVal">1.0</strong></span>
+                <input id="wTechSlider" type="range" min="0" max="2.5" step="0.1" value="1.0" />
+              </label>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Output Control Plane (DPP · Steck KL · IPS · LinUCB)</h2>
+                <p class="mono-sub">Steer Pareto objectives, fairness caps &amp; privacy mode at inference time</p>
+              </div>
+              <button class="btn-outline" id="copyPolicyBtn">Copy API JSON</button>
+            </div>
+            <div class="controls-row">
+              <label class="field">
+                <span>Frontier Algorithm</span>
+                <select id="strategySelect">
+                  <option value="pareto_hybrid">Pareto Hybrid (DPP + KL + IPS + LinUCB)</option>
+                  <option value="dpp">Fast Greedy MAP DPP (NeurIPS '18)</option>
+                  <option value="calibrated_kl">Steck KL Calibration (RecSys '18)</option>
+                  <option value="mmr">Greedy MMR Diversity</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Privacy Firewall</span>
+                <select id="privacySelect">
+                  <option value="strict_firewall">strict_firewall (Mask Private)</option>
+                  <option value="anonymize_all">anonymize_all (Zero Identities)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Max / Creator Cap</span>
+                <select id="authorCapSelect">
+                  <option value="1">Max 1 / author</option>
+                  <option value="2" selected>Max 2 / author</option>
+                  <option value="5">Max 5 / author</option>
+                </select>
+              </label>
+            </div>
+            <div class="controls-row">
+              <label class="field slider-field">
+                <span>Steck KL γ = <strong id="gammaVal">0.28</strong></span>
+                <input id="gammaSlider" type="range" min="0" max="0.80" step="0.04" value="0.28" />
+              </label>
+              <label class="field slider-field">
+                <span>IPS Debias η = <strong id="etaVal">0.35</strong></span>
+                <input id="etaSlider" type="range" min="0" max="1.0" step="0.05" value="0.35" />
+              </label>
+              <label class="field slider-field">
+                <span>LinUCB α = <strong id="alphaVal">0.22</strong></span>
+                <input id="alphaSlider" type="range" min="0" max="1.2" step="0.04" value="0.22" />
+              </label>
+            </div>
+          </section>
+        </div>
+
+        <section class="card" style="padding:14px 20px;">
+          <div class="pareto-strip" id="paretoMetricsStrip"></div>
+        </section>
+
+        <div class="grid-two">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Figure 3A — Controlled Frontier Post Rankings</h2>
+                <p class="mono-sub" id="policySplitMeta">Core · Related · Exploration</p>
+              </div>
+              <div class="event-actions">
+                <button class="btn-outline" id="simSleepBtn">Sim 4h Sleep</button>
+                <button class="btn-outline" id="simRunBtn">Sim 5K Run</button>
+              </div>
+            </div>
+            <div id="postMatchesList" class="match-list"></div>
+          </section>
+
+          <div class="stack-col">
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Figure 3B — Privacy-Verified Peer Affinity</h2>
+                  <p class="mono-sub">Jaccard mutuals + 12D mental resonance · zero PII leakage</p>
+                </div>
+              </div>
+              <div id="peerMatchesList" class="match-list"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Figure 3C — Balance-Aware Activity Recommendations</h2>
+                  <p class="mono-sub" id="activityModeMeta">Adapts to sleep &amp; skip fatigue automatically</p>
+                </div>
+              </div>
+              <div id="activityMatchesList" class="match-list"></div>
+            </section>
+          </div>
+        </div>
+      </main>
+
+      <!-- TAB 4: OFFLINE BENCHMARKS, STRATEGY PARETO TABLE & 12D CLUSTERS -->
+      <main id="tab-benchmarks" class="tab-panel">
+        <div class="grid-two">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Figure 4A — Counterfactual &amp; Frontier Evaluation Scorecard</h2>
+                <p class="mono-sub">NDCG@5, MRR, Steck KL, SNIPS Utility, Exposure Gini, DPP Log-Det &amp; Privacy Audit</p>
+              </div>
+              <button id="rerunBenchBtn" class="btn-primary">Re-Run Benchmark</button>
+            </div>
+            <div id="benchmarkGrid" class="bench-grid"></div>
+            <div id="strategyCompareWrap" class="matrix-wrap"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Figure 4B — Deterministic k-Means++ 12D Mental Cohorts</h2>
+                <p class="mono-sub">Emergent behavioral archetypes discovered in [0, 1]¹²</p>
+              </div>
+            </div>
+            <div id="clustersList" class="match-list"></div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="footer-strip">
+        <div class="swatches">
+          <span><i style="background:#FAF9F6"></i>Alabaster #FAF9F6</span>
+          <span><i style="background:#0F172A"></i>Carbon Ink #0F172A</span>
+          <span><i style="background:#2563EB"></i>Signal Cobalt #2563EB</span>
+          <span><i style="background:#059669"></i>Bio-Mint #059669</span>
+          <span><i style="background:#D97706"></i>Amber #D97706</span>
+        </div>
+        <div class="mono-sub">SynapseVec v1.0 · Swiss Scientific Monograph · MIT License</div>
+      </footer>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
