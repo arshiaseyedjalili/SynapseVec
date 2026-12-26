@@ -30,6 +30,8 @@ import {
   recommendControlled,
   resolveAndValidateControlPolicy,
   runOfflineBenchmark,
+  evaluateRankedRelevance,
+  deriveSessionFeedbackState,
 } from '../src/index';
 
 test('1. 12D Vector Bounds, L2 Hypersphere Normalization & Geometric Metrics', () => {
@@ -275,8 +277,10 @@ test('8. Side-by-Side Entity Attribution, Deterministic 12D Clustering & Offline
 
   const report = runOfflineBenchmark(ds);
   assert.equal(report.privacy_leaks_detected, 0);
-  assert.ok(report.ndcg_at_5 >= 0.75, `Expected NDCG@5 >= 0.75, got ${report.ndcg_at_5}`);
-  assert.ok(report.mrr >= 0.7, `Expected MRR >= 0.70, got ${report.mrr}`);
+  assert.equal(report.ndcg_at_5, null);
+  assert.equal(report.mrr, null);
+  assert.equal(report.snips_counterfactual_utility, null);
+  assert.equal(report.judged_users, 0);
   assert.ok(report.intra_list_diversity_ild > 0);
   assert.ok(report.strategy_comparison && Object.keys(report.strategy_comparison).length === 4);
 });
@@ -453,4 +457,68 @@ test('13. Specialized CLI (`synapsevec`) Executes Recommend, Encode, Compare & B
   } finally {
     console.log = origLog;
   }
+});
+
+test('Explicit relevance measures missed items and no judged positives honestly', () => {
+  const judges = { a: 2, b: 1, c: 0 };
+  assert.deepEqual(evaluateRankedRelevance(['a','b'], judges), { ndcg: 1, mrr: 1 });
+  assert.deepEqual(evaluateRankedRelevance(['c'], judges), { ndcg: 0, mrr: 0 });
+  assert.ok(evaluateRankedRelevance(['b'], judges)!.ndcg < 0.4);
+  assert.equal(evaluateRankedRelevance(['a'], { a: 0 }), null);
+  assert.ok(evaluateRankedRelevance(['a','a'], judges)!.ndcg < 1);
+  const ds = createSampleDataset();
+  const report = runOfflineBenchmark(ds, { relevance: { usr_elena: { post_101: 2 } }, relevanceSource: 'unit_fixture' });
+  assert.equal(report.judged_users, 1);
+  assert.equal(report.relevance_source, 'unit_fixture');
+  assert.equal(report.snips_counterfactual_utility, null);
+});
+
+test('Configured exponential half-lives really halve session and negative signals', () => {
+  const ds = createSampleDataset();
+  const user = ds.users[0];
+  const post = ds.posts[0];
+  const vec = createZeroVector();
+  vec.physical_vitality = 0.8;
+  const now = 1_700_000_000_000;
+  const derive = (hours: number, eventType: 'LIKED_POST' | 'NOT_INTERESTED') =>
+    deriveSessionFeedbackState(user.id, [{
+      event_id: 'e', user_id: user.id, event_type: eventType, entity_type: 'post',
+      entity_id: post.id, timestamp: new Date(now - hours * 3600000).toISOString()
+    }], new Map([[post.id, post]]), new Map([[post.id, vec]]), new Map(), new Map(),
+    now, { session_half_life_min: 60, negative_feedback_half_life_days: 1 });
+  assert.ok(Math.abs(derive(1,'LIKED_POST').session_boosts.physical_vitality / derive(0,'LIKED_POST').session_boosts.physical_vitality - 0.5) < 1e-10);
+  assert.ok(Math.abs(derive(24,'NOT_INTERESTED').dimension_penalties.physical_vitality / derive(0,'NOT_INTERESTED').dimension_penalties.physical_vitality - 0.5) < 1e-10);
+});
+
+test('Local demo API rejects private identifiers and malformed mutation inputs', async () => {
+  const { app } = await import('../src/server/api');
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise<void>((resolve, reject) => {
+    server.once('listening', resolve);
+    server.once('error', reject);
+  });
+  const addr = server.address();
+  assert.ok(addr && typeof addr !== 'string');
+  const base = `http://127.0.0.1:${addr.port}`;
+  const post = (url: string, data: unknown, method = 'POST') => fetch(base+url, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+  try {
+    const dataset = await (await fetch(base+'/v1/dataset')).json() as {users: {is_private: boolean}[], posts: {author_id: string}[]};
+    assert.ok(dataset.users.length > 0);
+    assert.ok(dataset.users.every(u => !u.is_private));
+    assert.ok(dataset.posts.every(p => p.author_id !== 'usr_nadia_priv'));
+    assert.equal((await fetch(base+'/v1/encode/user/usr_nadia_priv')).status, 404);
+    assert.equal((await fetch(base+'/v1/encode/user/unknown')).status, 404);
+    assert.equal((await fetch(base+'/v1/detect/posts?limit=nope')).status, 400);
+    assert.equal((await post('/v1/recommend/controlled',{input_control:{candidate_filters:{required_tags:'bad'}}})).status, 400);
+    assert.equal((await post('/v1/control/policy',{output_control:{privacy_mode:'bad'}},'PUT')).status, 400);
+    assert.equal((await post('/v1/events',{user_id:'usr_elena',event_type:'BOGUS',entity_type:'post',entity_id:'post_101'})).status, 400);
+    assert.equal((await post('/v1/bandit/feedback',{entity_id:'post_106',entity_type:'post',reward:1})).status, 404);
+    assert.equal((await post('/v1/bandit/feedback',{entity_id:'post_101',entity_type:'post',reward:2})).status, 400);
+    assert.equal((await fetch(base+'/v1/dataset',{headers:{origin:'https://example.org'}})).status, 403);
+    const valid = await post('/v1/recommend/controlled',{user_id:'usr_elena',target:'all'});
+    assert.equal(valid.status, 200);
+    const serialized = await valid.text();
+    assert.ok(!serialized.includes('usr_nadia_priv'));
+    assert.ok(!serialized.includes('nadia.secret@private.example'));
+  } finally { await new Promise<void>((resolve, reject) => server.close(err => err ? reject(err) : resolve())); }
 });

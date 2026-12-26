@@ -1,0 +1,9 @@
+# Quality and scope notes
+
+This is a local synthetic demonstration, not an authenticated or production-ready service. The REST server binds to loopback, filters private fixture profiles and their posts from the public demo dataset, rejects foreign origins/hosts and malformed requests, and limits JSON body size. It does not provide production access control, consent management, tenancy, persistence or full privacy guarantees. The SDK's separate experimental peer masking results are not a privacy boundary.
+
+Ranking evaluation requires explicit per-user relevance judgments. Callers may pass `runOfflineBenchmark(dataset, { relevance, relevanceSource, nowMs })`; when no queries have positive judgments NDCG and MRR are null. The sample benchmark passes a small hand-authored synthetic thematic fixture, not user feedback, a scientific ground truth or evidence of real-world recommendation quality. The ideal ranking considers judged approved catalog entries, not only the returned list. Unjudged returned IDs contribute zero; all-zero queries do not inflate the mean. SNIPS is deliberately null until logged behavior-policy probabilities, target-policy probabilities and observed rewards are available. The selected-author Gini and peer-fixture substring checks do not prove fairness or privacy across a wider candidate population. Legacy showcase numbers in project materials may refer to a different benchmark methodology.
+
+The configured exponential half-life now halves signal contributions after one half-life. Some categorical feedback flags retain separate persistence semantics. This release intentionally does not claim all ranking, model, privacy or scientific issues are resolved.
+
+Verification: `npm ci --ignore-scripts`, `npm run typecheck`, `npm run build`, `npm test`, `npm run benchmark`. The latter two use the Node tsx loader directly so they work on hosts that prohibit the tsx CLI's IPC socket.

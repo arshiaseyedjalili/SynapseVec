@@ -25,8 +25,8 @@
     "cli": "tsx src/cli/synapsevec.ts",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/synapsevec.test.ts",
-    "benchmark": "tsx src/cli/benchmark.ts"
+    "test": "node --import tsx --test tests/synapsevec.test.ts",
+    "benchmark": "node --import tsx src/cli/benchmark.ts"
   },
   "keywords": [
     "mental-space",
