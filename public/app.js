@@ -4,9 +4,17 @@ let datasetState = null;
 let presetsList = [];
 let lastControlPayload = null;
 
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[ch]);
+}
+
 async function fetchJson(url, opts) {
   const res = await fetch(url, opts);
-  return res.json();
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  return data;
 }
 
 function getShortAxisLabel(dimKey, fallback) {
@@ -52,7 +60,7 @@ function renderRadarSvg(dimensions, vecA, vecB) {
     }
     const ly = cy + (r + 19) * sinA + 4;
     parts.push(
-      `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#334155" font-size="11.5" font-weight="600" text-anchor="${anchor}" font-family="IBM Plex Mono, Consolas, monospace">${d.shortLabel}</text>`
+      `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#334155" font-size="11.5" font-weight="600" text-anchor="${anchor}" font-family="IBM Plex Mono, Consolas, monospace">${escapeHtml(d.shortLabel)}</text>`
     );
   });
 
@@ -109,7 +117,7 @@ async function refreshComparison() {
     .map(
       (ax) => `
       <div class="bar-line">
-        <span>${getShortAxisLabel(ax.dimension, ax.label)}</span>
+        <span>${escapeHtml(getShortAxisLabel(ax.dimension, ax.label))}</span>
         <div class="bar-track"><div class="bar-fill" style="width:${Math.round(ax.joint_synergy * 100)}%;background:#2563EB"></div></div>
         <span>${ax.joint_synergy.toFixed(2)}</span>
       </div>`
@@ -128,7 +136,7 @@ async function runTextProbe() {
     .map(
       (item) => `
       <div class="bar-line">
-        <span>${item.meta.shortLabel}</span>
+        <span>${escapeHtml(item.meta.shortLabel)}</span>
         <div class="bar-track"><div class="bar-fill" style="width:${Math.round(item.score * 100)}%;background:#059669"></div></div>
         <span>${item.score.toFixed(2)}</span>
       </div>`
@@ -141,7 +149,7 @@ async function refreshMatrix() {
   const m = res.matrix;
   document.getElementById('matrixMeta').textContent = `Mean off-diagonal cos = ${m.mean_off_diagonal_cosine.toFixed(3)} · ${m.computed_ms}ms`;
 
-  const header = `<tr><th>Entity</th>${m.entity_labels.map((l) => `<th>${l}</th>`).join('')}</tr>`;
+  const header = `<tr><th>Entity</th>${m.entity_labels.map((l) => `<th>${escapeHtml(l)}</th>`).join('')}</tr>`;
   const rows = m.matrix
     .map((row, rIdx) => {
       const cells = row
@@ -151,7 +159,7 @@ async function refreshMatrix() {
           return `<td style="background:rgba(37,99,235,${alpha.toFixed(2)});color:${fg}">${v.toFixed(2)}</td>`;
         })
         .join('');
-      return `<tr><th>${m.entity_labels[rIdx]}</th>${cells}</tr>`;
+      return `<tr><th>${escapeHtml(m.entity_labels[rIdx])}</th>${cells}</tr>`;
     })
     .join('');
 
@@ -242,14 +250,14 @@ async function refreshDetector() {
       (it) => `
       <div class="match-item">
         <div class="match-top">
-          <div class="match-title">#${it.rank} · ${it.post.author_handle} (${it.post.format})</div>
+          <div class="match-title">#${it.rank} · ${escapeHtml(it.post.author_handle)} (${escapeHtml(it.post.format)})</div>
           <span class="match-score">Score ${it.score.toFixed(3)}</span>
         </div>
-        <div class="match-desc">${it.post.caption}</div>
+        <div class="match-desc">${escapeHtml(it.post.caption)}</div>
         <div class="bar-line"><span>Mental Cosine</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round((it.breakdown?.semantic_cosine || 0) * 100)}%;background:#2563EB"></div></div><span>${(it.breakdown?.semantic_cosine || 0).toFixed(2)}</span></div>
         <div class="tag-row">
-          <span class="tag-chip">${it.exploration_tier}</span>
-          <span class="tag-chip">IPS w=${it.breakdown?.propensity_weight ?? 1}</span>
+          <span class="tag-chip">${escapeHtml(it.exploration_tier)}</span>
+          <span class="tag-chip">Popularity weight=${it.breakdown?.propensity_weight ?? 1}</span>
           <span class="tag-chip">LinUCB +${it.breakdown?.bandit_ucb_bonus ?? 0}</span>
           ${it.breakdown?.is_long_tail ? '<span class="tag-chip" style="color:#059669;border-color:#A7F3D0">Long-Tail</span>' : ''}
         </div>
@@ -263,14 +271,14 @@ async function refreshDetector() {
       (p) => `
       <div class="match-item">
         <div class="match-top">
-          <div class="match-title">#${p.rank} · ${p.display_name} (${p.handle})</div>
+          <div class="match-title">#${p.rank} · ${escapeHtml(p.display_name)} (${escapeHtml(p.handle)})</div>
           <span class="match-score mint-bg">${p.compatibility_percent}% match</span>
         </div>
-        <div class="match-desc">${p.explanation || ''}</div>
+        <div class="match-desc">${escapeHtml(p.explanation || '')}</div>
         <div class="tag-row">
           <span class="tag-chip">cos=${(p.breakdown?.mental_space_cosine || 0).toFixed(3)}</span>
           <span class="tag-chip">mutuals=${p.mutual_connections_count}</span>
-          ${p.is_private ? '<span class="tag-chip privacy">Privacy Firewall Active</span>' : '<span class="tag-chip">Direct Connect</span>'}
+          ${p.is_private ? '<span class="tag-chip privacy">Anonymized display</span>' : '<span class="tag-chip">Direct Connect</span>'}
         </div>
       </div>`
     )
@@ -287,10 +295,10 @@ async function refreshDetector() {
       (a) => `
       <div class="match-item">
         <div class="match-top">
-          <div class="match-title">#${a.rank} · ${a.activity.title} (${a.activity.duration_min}m)</div>
+          <div class="match-title">#${a.rank} · ${escapeHtml(a.activity.title)} (${a.activity.duration_min}m)</div>
           <span class="match-score">${a.score.toFixed(3)}</span>
         </div>
-        <div class="match-desc">${a.explanation || ''}</div>
+        <div class="match-desc">${escapeHtml(a.explanation || '')}</div>
       </div>`
     )
     .join('');
@@ -320,15 +328,15 @@ async function refreshBenchmarks() {
   ]);
   const r = benchRes.report;
   const tiles = [
-    { lbl: 'Mean NDCG@5', val: r.ndcg_at_5.toFixed(3), cls: 'cobalt' },
-    { lbl: 'SNIPS Debiased Utility', val: (r.snips_counterfactual_utility ?? 0).toFixed(3), cls: 'mint' },
+    { lbl: 'Synthetic-label NDCG@5', val: r.ndcg_at_5?.toFixed(3) ?? 'N/A', cls: 'cobalt' },
+    { lbl: 'SNIPS (logged data needed)', val: r.snips_counterfactual_utility?.toFixed(3) ?? 'N/A', cls: 'mint' },
     { lbl: 'Steck KL Calibration', val: (r.calibration_kl_divergence ?? 0).toFixed(4), cls: 'cobalt' },
-    { lbl: 'Exposure Gini (Fairness)', val: (r.exposure_gini ?? 0).toFixed(3), cls: 'mint' },
-    { lbl: 'Privacy Firewall Leaks', val: String(r.privacy_leaks_detected), cls: 'mint' },
+    { lbl: 'Selected-author Gini', val: (r.exposure_gini ?? 0).toFixed(3), cls: 'mint' },
+    { lbl: 'Peer fixture PII matches', val: r.privacy_audited_profiles ? String(r.privacy_leaks_detected) : 'N/A', cls: 'mint' },
     { lbl: 'P95 Inference Latency', val: `${r.latency_p95_ms} ms`, cls: 'amber' },
   ];
   document.getElementById('benchmarkGrid').innerHTML = tiles
-    .map((t) => `<div class="bench-tile"><div class="lbl">${t.lbl}</div><div class="val ${t.cls}">${t.val}</div></div>`)
+    .map((t) => `<div class="bench-tile"><div class="lbl">${escapeHtml(t.lbl)}</div><div class="val ${t.cls}">${escapeHtml(t.val)}</div></div>`)
     .join('');
 
   if (r.strategy_comparison) {
@@ -336,8 +344,8 @@ async function refreshBenchmarks() {
       .map(
         ([name, s]) => `
         <tr>
-          <th style="text-align:left">${name}</th>
-          <td>${s.ndcg_at_5.toFixed(3)}</td>
+          <th style="text-align:left">${escapeHtml(name)}</th>
+          <td>${s.ndcg_at_5?.toFixed(3) ?? "N/A"}</td>
           <td>${s.ild.toFixed(3)}</td>
           <td>${s.calibration_kl.toFixed(4)}</td>
           <td>${s.exposure_gini.toFixed(3)}</td>
@@ -357,11 +365,11 @@ async function refreshBenchmarks() {
       (c) => `
       <div class="match-item">
         <div class="match-top">
-          <div class="match-title">Cluster #${c.cluster_id} · ${c.archetype_label}</div>
+          <div class="match-title">Cluster #${c.cluster_id} · ${escapeHtml(c.archetype_label)}</div>
           <span class="match-score mint-bg">Cohesion ${c.cohesion_cosine.toFixed(3)}</span>
         </div>
-        <div class="match-desc">Members (${c.member_ids.length}): ${c.member_ids.join(', ')}</div>
-        <div class="tag-row">${c.dominant_dimensions.map((d) => `<span class="tag-chip">${d}</span>`).join('')}</div>
+        <div class="match-desc">Members (${c.member_ids.length}): ${escapeHtml(c.member_ids.join(', '))}</div>
+        <div class="tag-row">${c.dominant_dimensions.map((d) => `<span class="tag-chip">${escapeHtml(d)}</span>`).join('')}</div>
       </div>`
     )
     .join('');
@@ -387,7 +395,7 @@ async function init() {
   document.getElementById('statusPill').textContent = `v2.0 Frontier · ${ds.users.length}U · ${ds.posts.length}P`;
 
   const opts = ds.users
-    .map((u) => `<option value="${u.id}">${u.display_name} (${u.handle})</option>`)
+    .map((u) => `<option value="${escapeHtml(u.id)}">${escapeHtml(u.display_name)} (${escapeHtml(u.handle)})</option>`)
     .join('');
 
   const selA = document.getElementById('userASelect');
@@ -402,7 +410,7 @@ async function init() {
 
   const presetSel = document.getElementById('presetSelect');
   presetSel.innerHTML = presetsList
-    .map((p) => `<option value="${p.preset_id}">${p.name}</option>`)
+    .map((p) => `<option value="${escapeHtml(p.preset_id)}">${escapeHtml(p.name)}</option>`)
     .join('');
   presetSel.addEventListener('change', () => applyPresetToControls(presetSel.value));
 
@@ -461,9 +469,13 @@ async function init() {
   // Optional deep-link tab selection (?tab=detector | ?tab=matrix | ?tab=benchmarks)
   const tabParam = new URLSearchParams(window.location.search).get('tab');
   if (tabParam) {
-    const targetBtn = document.querySelector(`.tab-btn[data-tab="${tabParam}"]`);
+    const targetBtn = [...document.querySelectorAll('.tab-btn')].find(btn => btn.dataset.tab === tabParam);
     if (targetBtn) targetBtn.click();
   }
 }
 
-init();
+init().catch(err => {
+  const status = document.getElementById('statusPill');
+  if (status) status.textContent = 'Demo failed to initialize';
+  console.error(err);
+});

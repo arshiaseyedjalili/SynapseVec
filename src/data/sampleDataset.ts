@@ -443,3 +443,14 @@ export function createSampleDataset(): SynapseDataset {
     ],
   };
 }
+
+/** Hand-authored thematic judgments for the synthetic demo, not observed outcomes. */
+export const SAMPLE_RELEVANCE = {
+  usr_elena: { post_101: 2, post_107: 2, post_108: 2, post_110: 1, post_102: 1 },
+  usr_marcus: { post_101: 2, post_108: 2, post_110: 1, post_107: 1 },
+  usr_sara: { post_102: 2, post_109: 2, post_104: 1, post_107: 1, post_106: 1 },
+  usr_devon: { post_103: 2, post_108: 1, post_105: 1 },
+  usr_kai: { post_104: 2, post_102: 1, post_109: 1 },
+  usr_priya: { post_105: 2, post_110: 2, post_101: 1, post_108: 1 },
+  usr_liam: { post_107: 2, post_109: 1, post_105: 1 },
+};

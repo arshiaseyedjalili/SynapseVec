@@ -8,6 +8,7 @@
  * `--min-long-tail`, `--privacy`, `--json`) for the 12D Mental-Space Frontier Engine.
  */
 
+import { SAMPLE_RELEVANCE } from '../data/sampleDataset';
 import fs from 'fs';
 import path from 'path';
 import {
@@ -490,29 +491,29 @@ export async function runCli(argv: string[]): Promise<number> {
   }
 
   if (cmd === 'benchmark') {
-    runOfflineBenchmark(ds); // warmup L1 cache
-    const report = runOfflineBenchmark(ds);
+    runOfflineBenchmark(ds, { relevance: SAMPLE_RELEVANCE, relevanceSource: "synthetic_manual_demo" }); // warmup L1 cache
+    const report = runOfflineBenchmark(ds, { relevance: SAMPLE_RELEVANCE, relevanceSource: "synthetic_manual_demo" });
     if (asJson) {
       console.log(JSON.stringify(report, null, 2));
       return 0;
     }
-    console.log(`\n${C.bold}${C.blue}SynapseVec · 4-Strategy Frontier Pareto Benchmark${C.reset} ${C.dim}(${report.engine_version})${C.reset}\n`);
+    console.log(`\n${C.bold}${C.blue}SynapseVec · 4-Strategy Synthetic Demo Benchmark${C.reset} ${C.dim}(${report.engine_version})${C.reset}\n`);
     console.log('  Strategy         NDCG@5 ↑   ILD ↑     Steck KL ↓  Gini ↓    DPP LogDet ↑');
     console.log('  ────────────────────────────────────────────────────────────────────────');
     for (const [name, s] of Object.entries(report.strategy_comparison || {})) {
       console.log(
-        `  ${name.padEnd(16)} ${s.ndcg_at_5.toFixed(4).padEnd(10)} ${s.ild.toFixed(4).padEnd(9)} ${s.calibration_kl.toFixed(4).padEnd(11)} ${s.exposure_gini.toFixed(4).padEnd(9)} ${s.dpp_log_det.toFixed(2)}`
+        `  ${name.padEnd(16)} ${(s.ndcg_at_5?.toFixed(4) ?? "N/A").padEnd(10)} ${s.ild.toFixed(4).padEnd(9)} ${s.calibration_kl.toFixed(4).padEnd(11)} ${s.exposure_gini.toFixed(4).padEnd(9)} ${s.dpp_log_det.toFixed(2)}`
       );
     }
     console.log(
-      `\n  ${C.bold}SNIPS Utility:${C.reset} ${C.green}${report.snips_counterfactual_utility}${C.reset}  |  ${C.bold}MRR:${C.reset} ${report.mrr}  |  ${C.bold}P95:${C.reset} ${C.amber}${report.latency_p95_ms}ms${C.reset}  |  ${C.bold}Cache Hit:${C.reset} ${report.cache_metrics.hit_ratio_percent}%  |  ${C.bold}PII Leaks:${C.reset} ${C.green}${report.privacy_leaks_detected}${C.reset}\n`
+      `\n  ${C.bold}SNIPS (requires logged policies):${C.reset} ${C.green}${report.snips_counterfactual_utility ?? "N/A"}${C.reset}  |  ${C.bold}MRR:${C.reset} ${report.mrr}  |  ${C.bold}P95:${C.reset} ${C.amber}${report.latency_p95_ms}ms${C.reset}  |  ${C.bold}Cache Hit:${C.reset} ${report.cache_metrics.hit_ratio_percent}%  |  ${C.bold}PII Leaks:${C.reset} ${C.green}${report.privacy_leaks_detected}${C.reset}\n`
     );
     return 0;
   }
 
   if (cmd === 'serve') {
     if (flags.port) process.env.PORT = String(flags.port);
-    await import('../server/api');
+    (await import('../server/api')).startDemoServer();
     return 0;
   }
 

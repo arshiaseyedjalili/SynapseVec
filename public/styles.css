@@ -550,3 +550,77 @@ body {
   border: 1px solid rgba(15, 23, 42, 0.16);
   display: inline-block;
 }
+
+/* Research studio refinement — preserve the existing cobalt/mint identity. */
+:root {
+  color-scheme: light;
+  --bg-alabaster: #f3f5f8;
+  --surface-paper: #ffffff;
+  --surface-subtle: #edf2f7;
+  --border-hairline: #cbd5e1;
+  --ink-primary: #101b2d;
+  --ink-secondary: #334155;
+  --ink-muted: #526379;
+  --cobalt: #1d4ed8;
+  --mint: #047857;
+  --amber: #92400e;
+}
+body {
+  background-image: radial-gradient(ellipse at 82% 0%, #dce8f8 0%, transparent 42%);
+  font-variant-numeric: tabular-nums;
+}
+.app-shell { padding: clamp(14px, 2.4vw, 36px); gap: 20px; }
+.topbar { padding: 18px 22px; border-radius: 20px; gap: 16px; }
+.brand-mark { width: 44px; height: 44px; flex: 0 0 auto; }
+.brand-title { font-size: 24px; }
+.brand-sub { font-size: 12px; line-height: 1.45; }
+.tab-nav { gap: 6px; background: var(--surface-subtle); padding: 5px; border-radius: 12px; }
+.tab-btn { min-height: 42px; font-size: 13px; }
+.tab-btn.active { background: white; border-color: #b7c9ed; box-shadow: 0 1px 5px #1e3a8a15; }
+.status-pill { white-space: normal; }
+.card, .footer-strip { border-radius: 19px; box-shadow: 0 8px 26px #162b4810; min-width: 0; }
+.card { padding: clamp(16px, 2vw, 26px); }
+.card-head { align-items: flex-start; flex-wrap: wrap; }
+.card-head > div { min-width: 0; }
+.card h2 { font-size: clamp(17px, 1.6vw, 21px); line-height: 1.25; }
+.mono-sub { font-size: 12px; margin-top: 5px; overflow-wrap: anywhere; }
+.formula-badge { white-space: normal; overflow-wrap: anywhere; }
+.grid-two, .stack-col, .tab-panel, .controls-row, .controls-banner, .radar-stage, .pareto-strip { min-width: 0; }
+.grid-two { grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr); }
+.field { min-width: min(185px, 100%); }
+.field select, .text-probe-row input { min-width: 0; min-height: 43px; width: 100%; }
+.field span { font-size: 11.5px; }
+.btn-primary, .btn-outline { min-height: 43px; padding: 10px 15px; font-size: 13px; }
+button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible, textarea:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
+button:disabled, input:disabled, select:disabled { opacity: .6; cursor: not-allowed; }
+.radar-stage { background: radial-gradient(circle, #f8fbff, #f0f4fa); border: 1px solid #e0e7f0; border-radius: 13px; padding: 12px; }
+.radar-stage svg { display: block; max-width: 100%; height: auto; }
+.kpi-strip { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.kpi, .pareto-cell, .bench-tile { min-width: 0; }
+.kpi strong, .pareto-cell strong, .bench-tile .val { overflow-wrap: anywhere; }
+.bar-line { grid-template-columns: minmax(85px, 148px) minmax(35px, 1fr) minmax(35px, 56px); }
+.bar-line > span { overflow-wrap: anywhere; }
+.match-item { background: #f8fafc; border-radius: 14px; }
+.match-title, .match-desc, .tag-chip { overflow-wrap: anywhere; }
+.matrix-wrap { max-width: 100%; overscroll-behavior-x: contain; }
+.matrix-table { min-width: max-content; }
+.pareto-strip { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.bench-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1024px) { .grid-two { grid-template-columns: minmax(0,1fr); } .pareto-strip { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 640px) {
+  .app-shell { gap: 13px; padding: 12px; }
+  .topbar { flex-direction: column; align-items: stretch; padding: 15px; }
+  .tab-nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .tab-btn { padding: 9px 5px; line-height: 1.25; }
+  .status-pill { align-self: flex-start; }
+  .card { padding: 15px; gap: 12px; }
+  .controls-row, .controls-banner { align-items: stretch; }
+  .field { flex-basis: 100%; }
+  .text-probe-row { flex-direction: column; }
+  .kpi-strip { gap: 8px; } .kpi strong { font-size: 17px; }
+  .kpi-label { font-size: 10px; }
+  .bar-line { grid-template-columns: minmax(80px, 110px) minmax(30px, 1fr) 40px; gap: 5px; font-size: 10.5px; }
+  .bench-tile { padding: 12px; } .bench-tile .val { font-size: 18px; }
+}
+@media (max-width: 360px) { .kpi-strip, .bench-grid { grid-template-columns: minmax(0,1fr); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }

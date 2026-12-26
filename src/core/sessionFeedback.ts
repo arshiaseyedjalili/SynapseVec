@@ -62,8 +62,8 @@ export function deriveSessionFeedbackState(
     const sessionHalfLifeMin = Math.max(5, decayConfig?.session_half_life_min ?? 45);
     const negHalfLifeMin = Math.max(720, (decayConfig?.negative_feedback_half_life_days ?? 7) * 1440);
     // Controllable exponential decay half-lives
-    const sessionDecay = Math.exp(-ageMin / sessionHalfLifeMin);
-    const negativeDecay = Math.exp(-ageMin / negHalfLifeMin);
+    const sessionDecay = Math.exp(-Math.LN2 * ageMin / sessionHalfLifeMin);
+    const negativeDecay = Math.exp(-Math.LN2 * ageMin / negHalfLifeMin);
 
     const post = ev.entity_type === 'post' ? postsById.get(ev.entity_id) : undefined;
     const postEmb = ev.entity_type === 'post' ? postEmbeddings.get(ev.entity_id) : undefined;
@@ -161,8 +161,8 @@ export function deriveSessionFeedbackState(
       }
       case 'LOGGED_SLEEP': {
         const hrs = ev.metadata?.sleep_hours;
+        if (typeof hrs === 'number' && Number.isFinite(hrs)) lowSleepAlert = hrs < 5.5;
         if (typeof hrs === 'number' && hrs < 5.5) {
-          lowSleepAlert = true;
           sessionBoosts.sleep_recovery = clamp(
             sessionBoosts.sleep_recovery + 0.36 * sessionDecay,
             0,

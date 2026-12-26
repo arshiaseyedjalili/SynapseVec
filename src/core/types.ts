@@ -292,21 +292,25 @@ export interface BenchmarkReport {
   evaluated_users: number;
   evaluated_posts: number;
   evaluated_activities: number;
-  ndcg_at_5: number;
-  mrr: number;
+  ndcg_at_5: number | null;
+  mrr: number | null;
   intra_list_diversity_ild: number;
   calibration_kl_divergence: number;
-  snips_counterfactual_utility: number;
+  snips_counterfactual_utility: number | null;
+  relevance_source: string;
+  judged_users: number;
+  snips_status: "unavailable_no_logged_policy";
   exposure_gini: number;
   dpp_log_det_volume: number;
   axis_coverage_ratio: number;
   privacy_leaks_detected: number;
+  privacy_audited_profiles: number;
   latency_p50_ms: number;
   latency_p95_ms: number;
   strategy_comparison?: Record<
     string,
     {
-      ndcg_at_5: number;
+      ndcg_at_5: number | null;
       ild: number;
       calibration_kl: number;
       exposure_gini: number;
