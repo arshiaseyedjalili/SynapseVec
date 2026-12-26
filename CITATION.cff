@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: "SynapseVec: Controllable 12D Mental-Space AI Recommendation Engine"
+message: "If you use this software or research in your work, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: "Seyedjalili"
+    given-names: "Arshia"
+    alias: "ArshiaAi"
+    email: "seyedjalili.ai@gmail.com"
+    affiliation: "University of Tehran / Ayandeh.ai"
+repository-code: "https://github.com/arshiaseyedjalili/SynapseVec"
+url: "https://github.com/arshiaseyedjalili/SynapseVec"
+abstract: "Sub-millisecond inference-time steerable AI recommendation engine unifying Fast Greedy MAP DPP, Steck KL Calibration, Counterfactual IPS/SNIPS debiasing, 12D LinUCB contextual bandits, and Zero-PII privacy guarantees."
+keywords:
+  - "recommender-systems"
+  - "dpp"
+  - "contextual-bandits"
+  - "counterfactual-learning"
+  - "calibration"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-26"
