@@ -5,6 +5,9 @@
     <img alt="SynapseVec — Controllable 12D Mental-Space & Frontier AI Recommendation Engine" src="./assets/synapsevec-logo-light.svg" width="580" />
   </picture>
 
+  <br /><br />
+  <img src="./assets/synapsevec-hero-banner.jpg" width="100%" alt="SynapseVec — 12-Dimensional Geodesic Mental-Space Architecture" />
+
   <h3>Controllable 12-Dimensional Latent Mental-Space &amp; Frontier Multi-Objective AI Recommendation Engine</h3>
   <p><em>Fast Greedy MAP DPP · Steck KL Calibration · Counterfactual IPS/SNIPS Debiasing · 12D LinUCB Contextual Bandit · Full Input &amp; Output Policy Governance</em></p>
 

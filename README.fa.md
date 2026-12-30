@@ -5,6 +5,9 @@
     <img alt="SynapseVec — موتور پیشرفته بردار ۱۲ وجه ذهنی و ریکامندیشن قابل‌کنترل هوش مصنوعی" src="./assets/synapsevec-logo-light.svg" width="580" />
   </picture>
 
+  <br /><br />
+  <img src="./assets/synapsevec-hero-banner.jpg" width="100%" alt="SynapseVec — 12-Dimensional Geodesic Mental-Space Architecture" />
+
   <h3>موتور بردار ۱۲ وجه ذهنی (12D Mental Space) و سیستم ریکامندیشن چندهدفه و قابل‌کنترل هوش مصنوعی</h3>
   <p><em>Fast Greedy MAP DPP · کالیبراسیون Steck KL · رفع سوگیری محبوبیت IPS/SNIPS · بندیت آنلاین ۱۲بُعدی LinUCB · کنترل کامل ورودی و خروجی در زمان اجرا</em></p>
 
