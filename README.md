@@ -52,6 +52,13 @@ Unlike opaque black-box recommenders optimized purely for historical click-throu
 | Layer | Algorithm / Formulation | Scientific Reference | Live Control Knob |
 | :--- | :--- | :--- | :--- |
 | **Unified 12D Space** | Log-normalized behavioral telemetry + exponential semantic saturation + FNV-1a cold-start prior | Bounded $[0, 1]^{12}$ latent geometry | `input_control.dimension_weights`, `signal_fusion`, `cold_start_mode` |
+
+
+---
+
+## Contributing
+
+Contributions are welcome! Start with a [good first issue](https://github.com/arshiaseyedjalili/SynapseVec/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22), read [CONTRIBUTING.md](CONTRIBUTING.md), and join [Discussions](https://github.com/arshiaseyedjalili/SynapseVec/discussions). Comment on an issue to claim it before opening a pull request.
 | **Spanning Diversity** | **Fast Greedy MAP Determinantal Point Process (DPP)** via incremental Cholesky ($\log\det L_S$) | Chen et al., *NeurIPS 2018* | `rerank_strategy: "dpp"`, `dpp_quality_beta` |
 | **Distributional Calibration** | **Steck's Smoothed KL-Divergence** $C_{\text{KL}}(p \,\|\, \tilde{q}_S)$ across all 12 axes | Steck, *ACM RecSys 2018* | `rerank_strategy: "calibrated_kl"`, `calibration_gamma` |
 | **Popularity Debiasing** | **Counterfactual Inverse Propensity Weighting (IPS)** + **SNIPS** off-policy estimator | Schnabel et al., *ICML 2016* | `popularity_debias_eta`, `min_long_tail_share` |
