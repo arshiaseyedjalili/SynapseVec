@@ -522,3 +522,15 @@ test('Local demo API rejects private identifiers and malformed mutation inputs',
     assert.ok(!serialized.includes('nadia.secret@private.example'));
   } finally { await new Promise<void>((resolve, reject) => server.close(err => err ? reject(err) : resolve())); }
 });
+
+test('zero vectors give finite cosine and angular scores in either position', () => {
+  const zero = createZeroVector();
+  const unit = { ...zero, [DIMENSION_KEYS[0]]: 1 };
+
+  for (const similarity of [cosineSimilarity, angularSimilarity]) {
+    assert.equal(similarity(unit, unit), 1);
+    assert.equal(similarity(zero, unit), 0);
+    assert.equal(similarity(unit, zero), 0);
+    assert.equal(similarity(zero, createZeroVector()), 0);
+  }
+});
