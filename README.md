@@ -94,6 +94,8 @@ Contributions are welcome! Start with a [good first issue](https://github.com/ar
 
 ## Specialized Engineering CLI (`synapsevec`)
 
+[Try three CLI commands and compare their JSON output](docs/CLI_EXAMPLES.md).
+
 <p align="center">
   <img src="./assets/cli-showcase.png" alt="SynapseVec Specialized CLI Terminal Showcase" width="100%" />
 </p>
